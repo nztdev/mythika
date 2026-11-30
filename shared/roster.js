@@ -102,6 +102,12 @@
              the chess menu, e.g. 'Meshy (CC BY 4.0)'. Required when
              the model's licence asks for attribution.
 
+   showcase   OPTIONAL. Path to a HIGH-QUALITY version of the model, shown
+             in the Dex's 3D viewer ("View in 3D"). Make it with
+             tools/showcase-model.mjs: same figure, every triangle kept,
+             compressed to a few MB. Convention: models/showcase/<id>.glb.
+             If it is missing, the viewer falls back to `model`.
+
    chessRole  OPTIONAL. 'king' | 'queen' | 'bishop' | 'knight' | 'rook' |
              'pawn'. In chess this character always plays that piece
              (when owned and the role still has room). Leave it out and
@@ -122,7 +128,7 @@ const ROSTER=[
    element:'Solar',archetype:'Sovereign',stats:{Power:90,Speed:75,Wisdom:88,Fortune:92},
    abilities:[{name:'Excalibur',desc:'Strikes with divine light — deals double damage to shadow-type enemies.',type:'damage'},{name:'Round Table',desc:'Rallies all allies; each gains full HP restoration once per battle.',type:'heal'}],
    palette:['#d4af37','#1e3a5f','#f0ecdf'],img:'art/king_arthur.jpg',
-   model:'models/king_arthur.glb',modelCredit:'Meshy (CC BY 4.0)',chessRole:'king'},
+   model:'models/king_arthur.glb',showcase:'models/showcase/king_arthur.glb',modelCredit:'Meshy (CC BY 4.0)',chessRole:'king'},
   {id:'hercules',name:'Hercules',title:'Son of Zeus, Champion of Twelve Labours',rarity:5,origin:'Greek Mythology',
    lore:'He strangled serpents in his crib, slew the Nemean Lion barehanded, and held up the sky on his shoulders to give Atlas a brief rest. His power was never the question. His wisdom always was.',
    element:'Earth',archetype:'Berserker',stats:{Power:99,Speed:70,Wisdom:60,Fortune:78},
@@ -148,7 +154,7 @@ const ROSTER=[
    element:'Arcane',archetype:'Sovereign',stats:{Power:71,Speed:68,Wisdom:99,Fortune:95},
    abilities:[{name:'Nile\'s Blessing',desc:'Floods the field with golden mana — doubles resource gain for 3 turns.',type:'damage'},{name:'Asp of Ra',desc:'Afflicts one enemy: their buffs become debuffs.',type:'damage'}],
    palette:['#d4af37','#1a3a2a','#8b0000'],img:'art/cleopatra.jpg',
-   model:'models/cleopatra.glb',modelCredit:'Meshy (CC BY 4.0)',chessRole:'queen'},
+   model:'models/cleopatra.glb',showcase:'models/showcase/cleopatra.glb',modelCredit:'Meshy (CC BY 4.0)',chessRole:'queen'},
   // ── 4★ HEROES ──
   {id:'merlin',name:'Merlin',title:'Architect of the Once and Future',rarity:4,origin:'Arthurian Legend · Britain',
    lore:'He lived backwards through time, which is why he always seemed to know what was coming. It wasn\'t prophecy — it was memory. He has already seen how every story ends.',

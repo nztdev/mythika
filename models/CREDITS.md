@@ -14,3 +14,6 @@ credit Meshy in the repository README, for example:
 
 Terms change — check Meshy's current licence page before relying on this.
 A paid Meshy plan removes the attribution requirement.
+
+Each character may have two files: `<id>.glb` (the light version used on the chess board) and
+`showcase/<id>.glb` (the original-quality version shown in the Dex's 3D viewer). Both carry the same credit.
