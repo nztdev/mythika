@@ -84,6 +84,15 @@ function ensureScene(){
   window.addEventListener('pagehide', () => { renderer.setAnimationLoop(null); if (holder) disposeTree(holder); renderer.dispose(); });
 }
 
+// A statue (a model without textures, e.g. the lighter fallback) has no colour of its own: show it in ivory
+function colourIfUntextured(root){
+  let textured = false;
+  root.traverse((o) => { if (o.isMesh) for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m && (m.map || m.normalMap || m.metalnessMap)) textured = true; });
+  if (textured) return;
+  const mat = new THREE.MeshStandardMaterial({ color: 0xe4dcc8, roughness: 0.5, metalness: 0, side: THREE.DoubleSide });
+  root.traverse((o) => { if (o.isMesh){ if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); o.material = mat; } });
+}
+
 function disposeTree(obj){
   obj.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
@@ -139,7 +148,7 @@ async function start(source){
   try {
     ensureScene();
     const root = await loadSource(source, (e) => setProgress(e.lengthComputable ? e.loaded / e.total : null, e.total));
-    mount(root); currentTier = source.tier;
+    colourIfUntextured(root); mount(root); currentTier = source.tier;
     $('quality').textContent = source.label;
     show($('loading'), false); show($('hud'), true);
     renderer.setAnimationLoop(tick);
@@ -156,7 +165,7 @@ async function switchToLighter(){
   const lite = sources.find((s) => s.tier === 'game');
   try {
     const root = await loadSource(lite);
-    mount(root); currentTier = 'game'; $('quality').textContent = lite.label;
+    colourIfUntextured(root); mount(root); currentTier = 'game'; $('quality').textContent = lite.label;
     toast('Switched to the lighter version for smoother viewing.');
   } catch (e) { /* keep what is already showing */ }
 }

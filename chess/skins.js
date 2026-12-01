@@ -12,14 +12,15 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../lib/loaders/GLTFLoader.js';
 import { RoomEnvironment } from '../lib/environments/RoomEnvironment.js';
-import { CONFIG, TEAM_STYLES, SIDE_STYLE } from './config.js';
+import { CONFIG, TEAM_STYLES, SIDE_STYLE, STATUE_STYLES } from './config.js';
 import { session } from './session.js';
 
 // Height of the standing figure per role, measured up from the pedestal.
 // Taller roles read as more important, like the plain pieces.
 export const SKIN_HEIGHT = { pawn: 0.80, rook: 0.95, knight: 1.00, bishop: 1.15, queen: 1.40, king: 1.55 };
 export const MAX_WIDTH = 0.86;         // a square is 1.0 wide: keep a gap between neighbours
-export const PEDESTAL_HEIGHT = 0.07;
+export const PEDESTAL_HEIGHT = 0.07;  // a figure in its own colours stands on this low pedestal
+export const PLINTH_HEIGHT = 0.16;    // a statue stands on a taller plinth, which carries the portrait medallion
 const PEDESTAL_RADIUS = 0.36;
 
 /* ── Loading (once per file; failures are remembered and never thrown) ── */
@@ -69,8 +70,35 @@ function environment(){
 }
 
 /* ── Fitting a model onto the board ── */
-export function prepareSkin(source, role, isPlayerSide){
-  const model = source.clone(true);                    // shares geometry + materials with the cached original
+// Does the model carry its own painted look (any texture)? A model without one is a statue.
+function hasTextures(obj){
+  let found = false;
+  obj.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material]))
+      if (m && (m.map || m.normalMap || m.metalnessMap || m.roughnessMap || m.emissiveMap || m.aoMap)) found = true;
+  });
+  return found;
+}
+
+// One shared material per team: the statue is drawn in the team's colour, like a chess piece.
+const statueMats = new Map();
+function statueMaterial(isPlayerSide, env){
+  const team = isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent, key = team + (env ? ':env' : ':plain');
+  if (!statueMats.has(key)){
+    const st = STATUE_STYLES[team];
+    const m = new THREE.MeshStandardMaterial({ color: st.color, roughness: st.roughness, metalness: env ? st.metalness : Math.min(st.metalness, 0.1), side: THREE.DoubleSide });
+    if (env){ m.envMap = env; m.envMapIntensity = st.envMapIntensity; }
+    statueMats.set(key, m);
+  }
+  return statueMats.get(key);
+}
+
+// `style`: 'auto' (a model without textures is a statue), 'team' (force a statue), 'own' (keep the model's own look)
+export function prepareSkin(source, role, isPlayerSide, style = 'auto'){
+  const model = source.clone(true);                    // shares geometry with the cached original
+  const statue = style === 'team' || (style === 'auto' && !hasTextures(model));
+  const baseH = statue ? PLINTH_HEIGHT : PEDESTAL_HEIGHT;
   const box = new THREE.Box3().setFromObject(model);
   const size = box.getSize(new THREE.Vector3());
 
@@ -78,13 +106,13 @@ export function prepareSkin(source, role, isPlayerSide){
   const widest = Math.max(size.x, size.z);
   if (widest * k > MAX_WIDTH) k = MAX_WIDTH / widest;  // wide capes/weapons must not spill into other squares
 
-  // inner: scaled so the feet sit on the pedestal and the figure is centred on the square
+  // inner: scaled so the feet sit on the base and the figure is centred on the square
   const inner = new THREE.Group();
   inner.add(model);
   inner.scale.setScalar(k);
   inner.position.set(
     -(box.min.x + box.max.x) / 2 * k,
-    PEDESTAL_HEIGHT - box.min.y * k,
+    baseH - box.min.y * k,
     -(box.min.z + box.max.z) / 2 * k
   );
 
@@ -92,6 +120,11 @@ export function prepareSkin(source, role, isPlayerSide){
   model.traverse((o) => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
+    if (statue){
+      if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();   // a statue file without normals would render black
+      o.material = statueMaterial(isPlayerSide, env);
+      return;
+    }
     for (const m of (Array.isArray(o.material) ? o.material : [o.material])){
       if (!m || !m.isMeshStandardMaterial) continue;
       if (env){ m.envMap = env; m.envMapIntensity = 1.0; }
@@ -100,24 +133,26 @@ export function prepareSkin(source, role, isPlayerSide){
     }
   });
 
-  // The pedestal carries the team identity, since the model brings its own colours
-  const style = TEAM_STYLES[isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent];
+  // The base carries the team identity (and, for a statue, the portrait medallion)
+  const team = TEAM_STYLES[isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent];
   const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(PEDESTAL_RADIUS, PEDESTAL_RADIUS + 0.03, PEDESTAL_HEIGHT, 40),
-    new THREE.MeshStandardMaterial({ color: style.body, roughness: style.roughness, metalness: style.metalness })
+    new THREE.CylinderGeometry(PEDESTAL_RADIUS, PEDESTAL_RADIUS + 0.03, baseH, 40),
+    new THREE.MeshStandardMaterial({ color: team.body, roughness: team.roughness, metalness: team.metalness })
   );
-  base.position.y = PEDESTAL_HEIGHT / 2;
+  base.position.y = baseH / 2;
   base.castShadow = true; base.receiveShadow = true;
   const trim = new THREE.Mesh(
     new THREE.TorusGeometry(PEDESTAL_RADIUS + 0.005, 0.014, 8, 40),
-    new THREE.MeshStandardMaterial({ color: style.trim, roughness: 0.3, metalness: 0.8 })
+    new THREE.MeshStandardMaterial({ color: team.trim, roughness: 0.3, metalness: 0.8 })
   );
   trim.rotation.x = Math.PI / 2;
-  trim.position.y = PEDESTAL_HEIGHT;
+  trim.position.y = baseH;
 
   const skin = new THREE.Group();
   skin.add(base, trim, inner);
   skin.userData.isSkin = true;
+  skin.userData.statue = statue;
+  skin.userData.baseHeight = baseH;
   skin.userData.scale = k;
   return skin;
 }
@@ -134,10 +169,27 @@ function disposeTree(obj){
   });
 }
 
+// Put the piece's portrait medallion on the front of a statue's plinth, so the character stays recognisable
+function mountMedallion(medal, skin){
+  const box = new THREE.Box3().setFromObject(medal);             // measured detached, so it is in the piece's own space
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const s = Math.min(1, (PLINTH_HEIGHT * 0.78) / size.y);
+  medal.scale.setScalar(s);
+  medal.position.set(-c.x * s, PLINTH_HEIGHT / 2 - c.y * s, (PEDESTAL_RADIUS + 0.03 + 0.012) - box.max.z * s);
+  skin.add(medal);
+}
+
 // Replace the plain piece's visuals with the figure. The group itself (and
 // its row/col bookkeeping) is untouched, so nothing else in the game notices.
 export function swapToSkin(group, skin){
-  for (const child of [...group.children]){ group.remove(child); disposeTree(child); }
+  const keepMedallion = !!skin.userData.statue;
+  let medal = null;
+  for (const child of [...group.children]){
+    group.remove(child);
+    if (keepMedallion && child.userData && child.userData.isMedallion){ medal = child; continue; }
+    disposeTree(child);
+  }
+  if (medal) mountMedallion(medal, skin);
   group.add(skin);
   group.userData.skinned = true;
 }
@@ -170,7 +222,7 @@ export function requestSkin(group, role, card){
     if (!group.parent || group.userData.role !== role) return;
     const tris = modelTriangles(source);
     if (skinTrianglesOnBoard() + tris > (CONFIG.skinTriangleBudget ?? Infinity)) return;   // over budget: keep the medallion
-    swapToSkin(group, prepareSkin(source, role, group.userData.isPlayerSide));
+    swapToSkin(group, prepareSkin(source, role, group.userData.isPlayerSide, (card && card.skinStyle) || 'auto'));
     group.userData.skinTriangles = tris;
   });
 }

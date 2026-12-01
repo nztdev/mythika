@@ -102,6 +102,11 @@
              the chess menu, e.g. 'Meshy (CC BY 4.0)'. Required when
              the model's licence asks for attribution.
 
+   skinStyle  OPTIONAL. 'team' | 'own'. How the chess board paints this character's
+             3D model. It decides itself by default: a model WITHOUT textures is drawn as
+             a STATUE in the team's colour (ivory or obsidian); a textured one keeps its own
+             colours. 'team' forces the statue look, 'own' keeps the model's own look.
+
    showcase   OPTIONAL. Path to a HIGH-QUALITY version of the model, shown
              in the Dex's 3D viewer ("View in 3D"). Make it with
              tools/showcase-model.mjs: same figure, every triangle kept,
@@ -143,7 +148,8 @@ const ROSTER=[
    lore:'Born from cosmic stone, crowned king of ten-thousand monkeys, and brazen enough to crash the Jade Emperor\'s Peach Banquet. His legend is not of victory alone — it is of a spirit so restless even Heaven could not cage it.',
    element:'Storm',archetype:'Trickster',stats:{Power:94,Speed:99,Wisdom:72,Fortune:85},
    abilities:[{name:'72 Transformations',desc:'Shifts form mid-battle; each transformation grants a new ability.',type:'damage'},{name:'Ruyi Jingu Bang',desc:'Staff expands from needle to pillar — bypasses all armour.',type:'damage'}],
-   palette:['#f59e0b','#dc2626','#1e40af'],img:'art/sun_wukong.jpg'},
+   palette:['#f59e0b','#dc2626','#1e40af'],img:'art/sun_wukong.jpg',
+   model:'models/sun_wukong.glb',showcase:'models/showcase/sun_wukong.glb',modelCredit:'Meshy (CC BY 4.0)',chessRole:'knight'},
   {id:'thor',name:'Thor',title:'God of Thunder, Son of Odin',rarity:5,origin:'Norse Mythology',
    lore:'Mjolnir returns to his hand like a boomerang of divine wrath. He drinks oceans, arm-wrestles old age itself, and dies in glory against the World Serpent at Ragnarök — only to be reborn when the new world rises.',
    element:'Lightning',archetype:'Guardian',stats:{Power:96,Speed:82,Wisdom:68,Fortune:80},

@@ -42,6 +42,14 @@ export const TEAM_STYLES = {
 // entries (the object is intentionally mutable).
 export const SIDE_STYLE = { player: 'ivory', opponent: 'obsidian' };
 
+// Character figures WITHOUT their own colours are drawn as statues in the team's colour.
+// Ivory matches the plain pieces. Obsidian is lifted a little from their near-black so a
+// detailed figure still shows its form under the board lights — tune these on your device.
+export const STATUE_STYLES = {
+  ivory:    { color: 0xe9e1cd, roughness: 0.50, metalness: 0.00, envMapIntensity: 0.9 },
+  obsidian: { color: 0x2a2838, roughness: 0.30, metalness: 0.25, envMapIntensity: 1.3 },
+};
+
 /* COORDINATES: the engine's row 0 is the player's back rank and row 7 is
    the Shadow's. Row 0 is placed NEAREST the camera (+z) so you always play
    from your own end of the board, a-file on your left, like a real board. */
