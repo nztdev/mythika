@@ -72,9 +72,14 @@ function setupLighting(scene){
   const key = new THREE.DirectionalLight(0xfff0c8, 1.3);
   key.position.set(5, 10, 4);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.camera.left = -8; key.shadow.camera.right = 8;
-  key.shadow.camera.top = 8; key.shadow.camera.bottom = -8;
+  // Without a bias, a shadow map shades the lit side of every surface with grainy noise ("acne"), which showed
+  // on the plain pieces on iPhone. The map was also 1024 px stretched over 16 units; the board is only 8 wide.
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -6.5; key.shadow.camera.right = 6.5;
+  key.shadow.camera.top = 6.5; key.shadow.camera.bottom = -6.5;
+  key.shadow.camera.far = 40;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.025;
   scene.add(key);
 
   // Cool rim light from the opposite side for depth

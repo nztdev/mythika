@@ -83,12 +83,17 @@ function hasTextures(obj){
 
 // One shared material per team: the statue is drawn in the team's colour, like a chess piece.
 const statueMats = new Map();
+// ?statueEnv=0.1 in the address overrides the reflection strength, so it can be tuned on a real phone
+function envOverride(){
+  try { const v = new URLSearchParams(location.search).get('statueEnv'); return v === null ? null : Math.max(0, +v); } catch (e) { return null; }
+}
 function statueMaterial(isPlayerSide, env){
-  const team = isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent, key = team + (env ? ':env' : ':plain');
+  const team = isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent, override = envOverride();
+  const key = team + (env ? ':env' : ':plain') + ':' + (override === null ? '' : override);
   if (!statueMats.has(key)){
     const st = STATUE_STYLES[team];
     const m = new THREE.MeshStandardMaterial({ color: st.color, roughness: st.roughness, metalness: env ? st.metalness : Math.min(st.metalness, 0.1), side: THREE.DoubleSide });
-    if (env){ m.envMap = env; m.envMapIntensity = st.envMapIntensity; }
+    if (env){ m.envMap = env; m.envMapIntensity = override === null ? st.envMapIntensity : override; }
     statueMats.set(key, m);
   }
   return statueMats.get(key);

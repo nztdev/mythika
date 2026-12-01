@@ -43,11 +43,16 @@ export const TEAM_STYLES = {
 export const SIDE_STYLE = { player: 'ivory', opponent: 'obsidian' };
 
 // Character figures WITHOUT their own colours are drawn as statues in the team's colour.
-// Ivory matches the plain pieces. Obsidian is lifted a little from their near-black so a
-// detailed figure still shows its form under the board lights — tune these on your device.
+// Ivory is exactly the plain pieces' colour. Obsidian is lifted a little from their near-black so a
+// detailed figure still shows its form.
+//
+// envMapIntensity is how strongly the figure reflects the built-in "room". Keep it LOW: the plain
+// pieces get no reflection, the board's lights are soft and the scene has no tone mapping, so a strong
+// reflection simply clips to flat white (it did at 0.9 — see the first statue screenshots).
+// To tune on a real device without redeploying, open chess.html?statueEnv=0.1 (try 0 to 0.4).
 export const STATUE_STYLES = {
-  ivory:    { color: 0xe9e1cd, roughness: 0.50, metalness: 0.00, envMapIntensity: 0.9 },
-  obsidian: { color: 0x2a2838, roughness: 0.30, metalness: 0.25, envMapIntensity: 1.3 },
+  ivory:    { color: 0xe9e1cd, roughness: 0.50, metalness: 0.05, envMapIntensity: 0.18 },
+  obsidian: { color: 0x2a2838, roughness: 0.30, metalness: 0.25, envMapIntensity: 0.70 },
 };
 
 /* COORDINATES: the engine's row 0 is the player's back rank and row 7 is
