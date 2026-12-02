@@ -87,12 +87,15 @@ const statueMats = new Map();
 function envOverride(){
   try { const v = new URLSearchParams(location.search).get('statueEnv'); return v === null ? null : Math.max(0, +v); } catch (e) { return null; }
 }
+function brightOverride(){
+  try { const v = new URLSearchParams(location.search).get('statueBright'); return v === null ? 1 : Math.max(0, +v); } catch (e) { return 1; }
+}
 function statueMaterial(isPlayerSide, env){
-  const team = isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent, override = envOverride();
-  const key = team + (env ? ':env' : ':plain') + ':' + (override === null ? '' : override);
+  const team = isPlayerSide ? SIDE_STYLE.player : SIDE_STYLE.opponent, override = envOverride(), bright = brightOverride();
+  const key = team + (env ? ':env' : ':plain') + ':' + (override === null ? '' : override) + ':' + bright;
   if (!statueMats.has(key)){
     const st = STATUE_STYLES[team];
-    const m = new THREE.MeshStandardMaterial({ color: st.color, roughness: st.roughness, metalness: env ? st.metalness : Math.min(st.metalness, 0.1), side: THREE.DoubleSide });
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(st.color).multiplyScalar(bright), roughness: st.roughness, metalness: env ? st.metalness : Math.min(st.metalness, 0.1), side: THREE.DoubleSide });
     if (env){ m.envMap = env; m.envMapIntensity = override === null ? st.envMapIntensity : override; }
     statueMats.set(key, m);
   }

@@ -64,7 +64,10 @@ function boot(){
   // Models can require attribution (e.g. Meshy's free plan): show who to credit,
   // straight from the roster, so it stays correct as models are added.
   const credits = [...new Set(ROSTER.filter(c => c.model && c.modelCredit).map(c => c.modelCredit))];
-  setCredits(credits.length ? '3D models: ' + credits.join(', ') : '');
+  const notes = [];
+  if (credits.length) notes.push('3D models: ' + credits.join(', '));
+  if (State.dev) notes.push('DEV MODE: every spirit is unlocked (turn off with ?dev=0)');
+  setCredits(notes.join(' · '));
 }
 
 try {
