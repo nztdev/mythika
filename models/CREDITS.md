@@ -3,6 +3,9 @@
 | File | Character | Made with | Licence |
 |---|---|---|---|
 | `king_arthur.glb` | King Arthur | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
+| `hercules.glb` | Hercules | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
+| `achilles.glb` | Achilles | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
+| `thor.glb` | Thor | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
 | `sun_wukong.glb` | Sun Wukong | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
 | `cleopatra.glb` | Cleopatra VII | [Meshy](https://www.meshy.ai) (free plan) | CC BY 4.0 — attribution required |
 
