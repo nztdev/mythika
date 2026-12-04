@@ -18,6 +18,7 @@ export const CONFIG = {
   moveDurationMs: 380,
   moveLift: 0.45,
   skinTriangleBudget: 250000, // all 3D figures on the board together; beyond this, extra ones keep their medallion
+  stressShadowStatues: false, // set by ?stress=shadow: statues on the Shadow's side too, to measure performance
   skins3d: true,              // false = always use the plain pieces + portrait medallions
   // Pacing of the computer's moves (ms) — a beat of "thinking" so its reply
   // doesn't snap back instantly, and slower in the intro so it's watchable.

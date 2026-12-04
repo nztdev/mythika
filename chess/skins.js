@@ -204,6 +204,14 @@ export function swapToSkin(group, skin){
 
 export const skinsEnabled = () => CONFIG.skins3d !== false;
 
+// STRESS TEST ONLY (chess.html?stress=shadow): the Shadow's pieces borrow statues of the characters that have
+// models, so we can measure how a board full of figures performs. It is not the final look of the Shadow's side.
+let stressCounter = 0;
+export function stressCard(){
+  const pool = ROSTER.filter((c) => c.model);
+  return pool.length ? pool[stressCounter++ % pool.length] : null;
+}
+
 // A phone can draw a few heavy figures easily but not a board full of them. Rather than
 // guess at the device, cap the total: once the budget is used, further figures simply keep
 // their portrait medallion. (First come, first served.)
@@ -214,7 +222,7 @@ function triangleCount(obj){
 }
 const triCache = new WeakMap();
 const modelTriangles = (source) => { if (!triCache.has(source)) triCache.set(source, triangleCount(source)); return triCache.get(source); };
-function skinTrianglesOnBoard(){
+export function skinTrianglesOnBoard(){
   let n = 0;
   for (const row of session.pieceMeshes) for (const p of row) if (p && p.userData.skinTriangles) n += p.userData.skinTriangles;
   return n;

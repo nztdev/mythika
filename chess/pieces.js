@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { CONFIG, TEAM_STYLES, SIDE_STYLE, squareToWorld } from './config.js';
 import { session } from './session.js';
-import { requestSkin } from './skins.js';
+import { requestSkin, stressCard } from './skins.js';
 
 /* Each profile is an array of [radius, height] points revolved around the
    Y axis. Proportions differ per role so the silhouette alone hints at
@@ -358,6 +358,7 @@ export function buildPiece(role, isPlayerSide, card, facing = 1){
   group.userData = { isPiece: true, role, isPlayerSide, card: card || null, row: -1, col: -1 };
   // Characters with a 3D model are upgraded from the medallion once it has loaded
   if (isPlayerSide) requestSkin(group, role, card);
+  else if (CONFIG.stressShadowStatues) requestSkin(group, role, stressCard());   // stress test only, see skins.js
   return group;
 }
 

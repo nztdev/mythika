@@ -18,6 +18,8 @@
    Rules live in shared/chess-engine.js (no 3D, fully unit-tested).
    ════════════════════════════════════════════════════════════════ */
 import { session } from './session.js';
+import { CONFIG } from './config.js';
+import { initPerf } from './perf.js';
 import { initScene, onResize, startRenderLoop } from './scene.js';
 import { buildBoard } from './board.js';
 import { createOverlays, pulseMarkers } from './overlays.js';
@@ -48,6 +50,13 @@ function boot(){
     throw e;
   }
 
+  // Test switches (see chess/perf.js): ?stress=shadow puts statues on the Shadow's side too; ?budget=N raises the triangle budget
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('stress') === 'shadow') CONFIG.stressShadowStatues = true;
+    if (q.get('budget')) CONFIG.skinTriangleBudget = Math.max(0, +q.get('budget') || CONFIG.skinTriangleBudget);
+  } catch (e) { /* not in a page */ }
+
   initScene();
   buildBoard();
   createOverlays();
@@ -57,7 +66,8 @@ function boot(){
   attachInput(session.renderer.domElement);
   bindPromotionHandlers({ onChoose: choosePromotion, onCancel: cancelPromotion });
   window.addEventListener('resize', onResize);
-  startRenderLoop((now) => { updateAnimations(now); pulseMarkers(now); });
+  const perf = initPerf();
+  startRenderLoop((now) => { updateAnimations(now); pulseMarkers(now); perf.frame(now); });
 
   initController();
 
