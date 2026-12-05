@@ -30,3 +30,16 @@ export function formatReport({ summary, snap }){
     `Stress test (statues on the Shadow's side): ${snap.stress ? 'ON' : 'off'}`,
   ].filter(Boolean).join('\n');
 }
+
+// The table from "Compare settings": one line per option, the best marked, each with its gain over the first (current) setting.
+export function formatComparison(results){
+  const f = (n) => (Number.isFinite(n) ? n.toFixed(1) : '?');
+  const ok = results.filter((r) => r.summary);
+  if (!ok.length) return 'Compare settings: nothing was measured';
+  const base = ok[0].summary.avgFps, best = ok.reduce((b, r) => (r.summary.avgFps > b.summary.avgFps ? r : b), ok[0]);
+  return ['Compare settings (each option tried alone, then the cheap ones together). fps = frames per second, higher is better:']
+    .concat(ok.map((r, i) => {
+      const raw = r.summary.avgFps - base, gain = Math.abs(raw) < 0.05 ? 0 : raw;       // no "-0.0"
+      return `${r === best ? '★' : ' '} ${f(r.summary.avgFps).padStart(5)} fps · 95% under ${f(r.summary.p95Ms).padStart(4)} ms · ${i === 0 ? 'baseline   ' : (gain >= 0 ? '+' : '') + f(gain).padStart(5) + '     '}${r.name}`;
+    })).join('\n');
+}

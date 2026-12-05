@@ -97,8 +97,10 @@ export function initScene(){
 
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 120);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  // For performance testing from the address bar (see chess/perf.js): ?aa=0 turns antialiasing off, ?pr=1.5 sets the pixel ratio
+  let q = null; try { q = new URLSearchParams(location.search); } catch (e) { /* no page */ }
+  const renderer = new THREE.WebGLRenderer({ antialias: !(q && q.get('aa') === '0') });
+  renderer.setPixelRatio(q && +q.get('pr') > 0 ? +q.get('pr') : Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
